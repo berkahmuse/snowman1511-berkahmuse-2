@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
 """Snowman ice-cream seller pretending not to melt. Pure stdlib rasterizer."""
-import math, os, struct, zlib, random
+import math, os, struct, zlib
 
 W = H = 1024
 buf = bytearray(W * H * 3)
-rng = random.Random(1511)
+
+class Rng:  # tiny LCG, deterministic speckles
+    def __init__(self, seed): self.s = seed
+    def _next(self):
+        self.s = (self.s * 1103515245 + 12345) & 0x7fffffff
+        return self.s / 0x7fffffff
+    def uniform(self, a, b): return a + (b - a) * self._next()
+    def choice(self, seq): return seq[int(self._next() * len(seq)) % len(seq)]
+
+rng = Rng(1511)
 
 def clamp(v, a=0, b=255):
     return a if v < a else b if v > b else int(v)
